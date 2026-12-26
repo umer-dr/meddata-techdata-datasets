@@ -7,7 +7,7 @@ An evaluation dataset for testing whether AI ambient scribes and clinical summar
 Created by **Muhammad Umer Ariyan — Astronaut Solutions** · [muhammadumer.com](https://muhammadumer.com)
 
 - Full paid pack (400 encounters / 800 labeled error variants): **[GUMROAD_PRODUCT_URL]**
-- Free sample (40 encounters / 80 labeled error variants, stratified across all 10 specialties): included in this repository under [\`sample/\`](sample/)
+^- Free sample (40 encounters / 80 labeled error variants, stratified across all 10 specialties): included in this repository under [\`sample/\`](sample/)
 
 ---
 
@@ -19,6 +19,8 @@ Ambient AI scribes can add facts that were never said (hallucinations), drop cli
 - Test hallucination, omission, and distortion detectors, including severity ranking.
 - Build regression tests for clinical documentation pipelines.
 - Teach or demonstrate clinical note QA without any privacy risk.
+
+> GitHub note: this repository hosts the free sample as JSONL and CSV. The Parquet sample is included in the free-sample ZIP (`clinical-soap-faithfulness-v1.0-free-sample.zip`).
 
 ## Dataset statistics (v1.0.0)
 
