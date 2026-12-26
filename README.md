@@ -1,2 +1,41 @@
-# meddata-techdata-datasets
-Synthetic and educational datasets by Muhammad Umer Ariyan (Astronaut Solutions): medical, AI, data science, ML, blockchain, IoT, and cybersecurity. Public docs, examples, and free samples only.
+# MedData + TechData Datasets
+
+Synthetic and educational datasets by **Muhammad Umer Ariyan — Astronaut Solutions** · [muhammadumer.com](https://muhammadumer.com)
+
+> Where Medicine Meets Artificial Intelligence
+
+This repository is the public catalog for dataset products covering synthetic/educational medical data and tech datasets. Public folders contain documentation, example scripts, and free sample slices only. Full paid packs are sold separately and are never committed here.
+
+**All medical datasets are 100% synthetic, contain zero real patient data and zero PHI, and are for educational, research, and software-evaluation use only — not for clinical care.**
+
+## Focus areas
+
+| Area | Status |
+| :--- | :--- |
+| Medical — clinical workflows | Day 1 released (see below) |
+| Medical — EHR-style synthetic records | Planned |
+| Medical — medical imaging metadata | Planned |
+| Medical — anatomy education packs | Planned |
+| Medical — drug interaction tables | Planned |
+| Medical — health informatics examples | Planned |
+| Tech — artificial intelligence | Planned |
+| Tech — machine learning | Planned |
+| Tech — data science | Planned |
+| Tech — blockchain | Planned |
+| Tech — IoT | Planned |
+| Tech — cybersecurity | Planned |
+
+## Catalog
+
+| Day | Dataset | Public sample | Docs |
+| :--- | :--- | :--- | :--- |
+| 01 | Synthetic Clinical Workflow & Ambient-Scribe SOAP Faithfulness Evaluation Pack (v1.0.0) | [datasets/day01-clinical-soap-faithfulness-eval/sample/](datasets/day01-clinical-soap-faithfulness-eval/sample/) | [datasets/day01-clinical-soap-faithfulness-eval/](datasets/day01-clinical-soap-faithfulness-eval/) |
+
+## Licensing
+
+- Free samples, example scripts, and documentation: CC BY 4.0 unless a dataset folder states otherwise.
+- Full paid packs: Indie/Researcher or Commercial/Team license terms included in each dataset folder.
+
+## Contact
+
+Muhammad Umer Ariyan — Astronaut Solutions · [muhammadumer.com](https://muhammadumer.com) · [astronautsolutions.com](https://astronautsolutions.com)

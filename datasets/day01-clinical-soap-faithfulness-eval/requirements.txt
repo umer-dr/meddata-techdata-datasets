@@ -1,0 +1,2 @@
+pyarrow>=14
+# pandas is optional; not required by the scripts.

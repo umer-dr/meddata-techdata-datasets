@@ -1,0 +1,96 @@
+{
+  "checks": [
+    "PASS full JSONL has 400 encounters (found 400)",
+    "PASS sample JSONL has 40 encounters (found 40)",
+    "PASS schema completeness for all records (0 problems)",
+    "PASS 800 flawed note variants (found 800)",
+    "PASS error_type values within allowed set",
+    "PASS severity values within allowed set",
+    "PASS soap_section values within allowed set",
+    "PASS encounter_id unique",
+    "PASS variant_id unique",
+    "PASS 0 duplicate transcripts (0 duplicates)",
+    "PASS 0 duplicate gold SOAP notes (0 duplicates)",
+    "PASS 0 duplicate records",
+    "PASS 10 specialties x 40 encounters ({'Internal Medicine': 40, 'Cardiology': 40, 'Pulmonology': 40, 'Endocrinology': 40, 'Gastroenterology': 40, 'Neurology': 40, 'Dermatology': 40, 'Orthopedics': 40, 'Pediatrics': 40, 'Psychiatry/Behavioral Health': 40})",
+    "PASS sample stratified: 4 encounters per specialty ({'Internal Medicine': 4, 'Cardiology': 4, 'Pulmonology': 4, 'Endocrinology': 4, 'Gastroenterology': 4, 'Neurology': 4, 'Dermatology': 4, 'Orthopedics': 4, 'Pediatrics': 4, 'Psychiatry/Behavioral Health': 4})",
+    "PASS sample encounters are a subset of the full pack",
+    "PASS sample records identical to their full-pack counterparts",
+    "PASS vitals and demographics physiologically plausible (0 issues) []",
+    "PASS variant annotations consistent with gold/flawed notes ({})",
+    "PASS no allergy-plan conflicts in gold notes (0)",
+    "PASS full CSV has 400 rows (found 400)",
+    "PASS full CSV nested JSON columns parse",
+    "PASS full Parquet has 400 rows (found 400)",
+    "PASS full Parquet encounter order matches JSONL",
+    "PASS full Parquet keeps nested variants",
+    "PASS full CSV encounter order matches JSONL",
+    "PASS sample CSV has 40 rows (found 40)",
+    "PASS sample CSV nested JSON columns parse",
+    "PASS sample Parquet has 40 rows (found 40)",
+    "PASS sample Parquet encounter order matches JSONL",
+    "PASS sample Parquet keeps nested variants",
+    "PASS sample CSV encounter order matches JSONL",
+    "PASS no identifier-like strings (email/phone/SSN/URL) ({'email': 0, 'phone': 0, 'ssn': 0, 'url': 0})"
+  ],
+  "stats": {
+    "full_encounters": 400,
+    "sample_encounters": 40,
+    "flawed_variants": 800,
+    "specialties": {
+      "Internal Medicine": 40,
+      "Cardiology": 40,
+      "Pulmonology": 40,
+      "Endocrinology": 40,
+      "Gastroenterology": 40,
+      "Neurology": 40,
+      "Dermatology": 40,
+      "Orthopedics": 40,
+      "Pediatrics": 40,
+      "Psychiatry/Behavioral Health": 40
+    },
+    "sample_specialties": {
+      "Internal Medicine": 4,
+      "Cardiology": 4,
+      "Pulmonology": 4,
+      "Endocrinology": 4,
+      "Gastroenterology": 4,
+      "Neurology": 4,
+      "Dermatology": 4,
+      "Orthopedics": 4,
+      "Pediatrics": 4,
+      "Psychiatry/Behavioral Health": 4
+    },
+    "error_type": {
+      "hallucination": 267,
+      "omission": 267,
+      "distortion": 266
+    },
+    "severity": {
+      "major": 440,
+      "critical": 109,
+      "minor": 251
+    },
+    "soap_section": {
+      "subjective": 385,
+      "objective": 212,
+      "plan": 177,
+      "assessment": 26
+    },
+    "error_type_by_severity": {
+      "distortion/critical": 19,
+      "distortion/major": 158,
+      "distortion/minor": 89,
+      "hallucination/critical": 30,
+      "hallucination/major": 152,
+      "hallucination/minor": 85,
+      "omission/critical": 60,
+      "omission/major": 130,
+      "omission/minor": 77
+    },
+    "encounters_with_red_flags": 33,
+    "mean_transcript_turns": 18.0,
+    "checks_passed": 32,
+    "checks_failed": 0
+  }
+}
