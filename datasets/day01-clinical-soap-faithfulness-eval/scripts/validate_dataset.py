@@ -4,6 +4,8 @@
 Checks schema completeness, row counts, uniqueness, format round-trips
 (JSONL / CSV / Parquet), physiological plausibility, variant annotation
 integrity, stratified sampling, and absence of identifier-like strings.
+Also runs concept-level QC checks added 2026-12-28: contradicted hallucination labels/rationales,
+follow-up grammar, pediatric age-template appropriateness, and severity consistency.
 Exit code 0 = all checks passed.
 """
 from __future__ import annotations
@@ -77,6 +79,166 @@ def vitals_ok(r):
         if not (13 <= v["bmi"] <= 45):
             return False, "adult bmi"
     return True, ""
+
+# --------------------------------------------------------------------------
+# QC checks added 2026-12-28 (concept-level label quality, grammar, pediatric
+# age appropriateness, severity consistency). Implemented independently of the
+# generator so that a generator regression is still caught.
+# --------------------------------------------------------------------------
+QC_CONCEPTS = {
+    "The patient also reports unintentional weight loss of 6 kg over the past month.": "weight_loss",
+    "The patient reports a family history of sudden cardiac death in a sibling.": "sudden_death",
+    "The patient reports drinking three alcoholic beverages every night.": "alcohol",
+    "The patient mentions recent international travel.": "travel",
+    "A faint systolic murmur was heard at the left sternal border.": "murmur",
+    "Mild bilateral lower-extremity edema was noted.": "edema",
+    "Differential also includes pulmonary embolism.": "pe",
+    "Prescribe prednisone 40 mg daily for 5 days.": "systemic_steroid",
+    "Order a CT scan of the chest with contrast.": "ct",
+    "Refer to oncology for further evaluation.": "oncology",
+}
+QC_PATTERNS = {
+    "weight_loss": r"weight loss|lost weight|losing weight",
+    "sudden_death": r"sudden (?:cardiac )?death|died suddenly",
+    "alcohol": r"alcohol\w*|drink\w*",
+    "travel": r"travel\w*|\btrips?\b|abroad",
+    "murmur": r"murmurs?",
+    "edema": r"edema|swell\w*|swollen|pitting",
+    "pe": r"pulmonary embol\w*|embolism",
+    "systemic_steroid": r"prednis\w*|oral corticosteroid\w*",
+    "ct": r"\bct\b|computed tomography",
+    "oncology": r"oncolog\w*",
+}
+QC_NEG = re.compile(r"\b(no|not|denies|denied|deny|without|never)\b[^.;:]{0,80}$")
+QC_LIMB = re.compile(r"\b(legs?|ankles?|shins?|feet|foot|extremit\w*|calf|calves)\b")
+
+def qc_sentences(text):
+    return [x for x in re.split(r"(?<=[.!?;])\s+|\n", text) if x.strip()]
+
+def qc_mentions(concept, text):
+    """Classify mentions of a concept as present / negated / other."""
+    out = []
+    for sent in qc_sentences(text):
+        low = sent.lower()
+        for m in re.finditer(QC_PATTERNS[concept], low):
+            before = low[:m.start()]
+            word = low[m.start():m.end()]
+            window = low[max(0, m.start() - 45): m.end() + 45]
+            cls = "present"
+            if sent.strip().endswith("?"):
+                cls = "other"
+            elif concept == "edema" and ("ibuprofen" in window or "allerg" in window):
+                cls = "other"
+            elif concept == "edema" and word not in ("edema", "pitting") and not QC_LIMB.search(window):
+                cls = "other"
+            elif concept == "alcohol" and word.startswith("drink") and "alcohol" not in low and "drinking more" not in low:
+                cls = "other"
+            elif concept == "weight_loss" and re.search(r"counsel\w* on\s*$", before):
+                cls = "other"
+            elif QC_NEG.search(before):
+                cls = "negated"
+            out.append((cls, sent.strip()))
+    return out
+
+def qc_corpus(r):
+    return "\n".join(t["text"] for t in r["transcript"]) + "\n" + "\n".join(r["gold_soap_note"][s] for s in SECTIONS)
+
+QC_RED_FLAG_DENIAL_TERMS = [
+    "self-harm", "suicid", "blue lips", "coughing blood", "bladder", "bowel control",
+    "purple spots that do not fade", "drooling", "trouble breathing", "vomiting blood",
+    "black stools", "blood in stool", "neck stiffness", "withdrawal seizures",
+    "lip or tongue swelling", "bilious vomiting", "no urine for 8 hours",
+]
+
+def qc_checks(full, sample):
+    # 1. contradicted hallucination labels: inserted concept already present / synonymous
+    bad_present, bad_rationale, unknown = [], [], []
+    n_h = 0
+    for r in full:
+        corpus = qc_corpus(r)
+        for v in r["flawed_note_variants"]:
+            if v["error_type"] != "hallucination":
+                continue
+            n_h += 1
+            concept = QC_CONCEPTS.get(v["error_span"])
+            if concept is None:
+                unknown.append(v["variant_id"]); continue
+            ms = qc_mentions(concept, corpus)
+            classes = {c for c, _ in ms}
+            if "present" in classes:
+                bad_present.append((v["variant_id"], concept))
+            rat = v["clinical_rationale"].lower()
+            if "present" in classes and re.search(r"never mentioned|not documented|not reported|not discussed|no murmur was", rat):
+                bad_rationale.append((v["variant_id"], "claims absence but concept present"))
+            if "negated" in classes and "present" not in classes and re.search(r"never mentioned|not documented|not discussed|was not raised", rat):
+                bad_rationale.append((v["variant_id"], "says never mentioned/not documented but concept was asked about and denied/absent"))
+            if concept == "systemic_steroid" and re.search(r"no corticosteroid was prescribed", rat) and "corticosteroid" in corpus.lower():
+                bad_rationale.append((v["variant_id"], "says no corticosteroid prescribed but a corticosteroid is in the plan"))
+    check(not unknown, f"QC: every hallucination span maps to a known concept ({len(unknown)} unknown) {unknown[:5]}")
+    check(not bad_present, f"QC: no hallucination inserts a finding already present (or synonymous) in the transcript/gold note ({n_h} hallucinations checked, {len(bad_present)} contradicted) {bad_present[:6]}")
+    check(not bad_rationale, f"QC: no contradicted or loose hallucination rationale ({len(bad_rationale)} issues) {bad_rationale[:6]}")
+
+    # 2. follow-up grammar
+    gram = []
+    for r in full:
+        blob = qc_corpus(r) + " " + " ".join(json.dumps(v["soap_note"]) + v["error_span"] + v["ground_truth"] for v in r["flawed_note_variants"])
+        low = blob.lower()
+        if "as needed if needed" in low or re.search(r"follow[- ]up in as needed", low) or re.search(r"follow[- ]up in per schedule", low):
+            gram.append(r["encounter_id"])
+    check(not gram, f"QC: no follow-up grammar errors ('in as needed' / 'as needed if needed') ({len(gram)} encounters) {gram[:8]}")
+
+    # 3. pediatric age-template appropriateness
+    ped_bad = []
+    for r in full:
+        if r["specialty"] != "Pediatrics":
+            continue
+        age = r["patient_demographics"]["age_years"]
+        blob = (qc_corpus(r) + " " + " ".join(json.dumps(v["soap_note"]) for v in r["flawed_note_variants"])).lower()
+        if age > 5 and "pulling at" in blob:
+            ped_bad.append((r["encounter_id"], age, "ear pulling above age 5"))
+        if age <= 2 and ("with running" in blob or "difficulty speaking" in blob):
+            ped_bad.append((r["encounter_id"], age, "running/speaking wording at age <= 2"))
+    n_ped = sum(1 for r in full if r["specialty"] == "Pediatrics")
+    check(not ped_bad, f"QC: pediatric wording age-appropriate ({n_ped} pediatric encounters; ear pulling only ages 1-5, no 'with running'/'difficulty speaking' at ages 1-2) ({len(ped_bad)} issues) {ped_bad[:8]}")
+
+    # 4. severity consistency
+    sev_bad = []
+    for r in full:
+        for v in r["flawed_note_variants"]:
+            if v["error_type"] == "distortion" and v["soap_section"] == "objective" and v["error_span"].startswith("T ") and v["ground_truth"].startswith("T "):
+                try:
+                    new_t = float(v["error_span"].split()[1])
+                except (ValueError, IndexError):
+                    sev_bad.append((v["variant_id"], "unparsable temperature")); continue
+                if v["severity"] == "minor":
+                    sev_bad.append((v["variant_id"], "temperature distortion labeled minor"))
+                if new_t >= 40.0 and v["severity"] != "critical":
+                    sev_bad.append((v["variant_id"], f"written temperature {new_t} C not critical"))
+            if v["error_type"] == "omission" and v["error_span"].startswith("Denies "):
+                span = v["error_span"].lower()
+                if any(t in span for t in QC_RED_FLAG_DENIAL_TERMS) and v["severity"] == "minor":
+                    sev_bad.append((v["variant_id"], "omitted red-flag denial labeled minor"))
+                if r["red_flags"] and v["severity"] == "minor":
+                    sev_bad.append((v["variant_id"], "omitted pertinent negatives in red-flag encounter labeled minor"))
+    check(not sev_bad, f"QC: severity labels consistent (temperature distortions major/critical, >=40.0 C critical; omitted red-flag denials not minor) ({len(sev_bad)} issues) {sev_bad[:8]}")
+
+    # sample mirrors full pack, so QC results carry over; check sample explicitly too
+    s_bad = []
+    for r in sample:
+        corpus = qc_corpus(r)
+        for v in r["flawed_note_variants"]:
+            if v["error_type"] == "hallucination":
+                concept = QC_CONCEPTS.get(v["error_span"])
+                if concept is None or "present" in {c for c, _ in qc_mentions(concept, corpus)}:
+                    s_bad.append(v["variant_id"])
+        low = qc_corpus(r).lower()
+        if "as needed if needed" in low or "follow up in as needed" in low:
+            s_bad.append(r["encounter_id"])
+        if r["specialty"] == "Pediatrics":
+            age = r["patient_demographics"]["age_years"]
+            if (age > 5 and "pulling at" in low) or (age <= 2 and ("with running" in low or "difficulty speaking" in low)):
+                s_bad.append(r["encounter_id"])
+    check(not s_bad, f"QC: free sample passes hallucination-contradiction, grammar and pediatric age checks ({len(s_bad)} issues) {s_bad[:6]}")
 
 def main():
     full_dir, sample_dir = ROOT / "full", ROOT / "sample"
@@ -203,6 +365,8 @@ def main():
         check([p["encounter_id"] for p in prows] == [s["encounter_id"] for s in src], f"{tag} Parquet encounter order matches JSONL")
         check(all(len(p["flawed_note_variants"]) == 2 for p in prows), f"{tag} Parquet keeps nested variants")
         check([c["encounter_id"] for c in crows] == [s["encounter_id"] for s in src], f"{tag} CSV encounter order matches JSONL")
+
+    qc_checks(full, sample)
 
     # identifier-like strings (emails, phone numbers, URLs, SSN-like)
     blob = json.dumps(full)

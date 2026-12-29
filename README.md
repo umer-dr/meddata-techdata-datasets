@@ -29,13 +29,13 @@ This repository is the public catalog for dataset products covering synthetic/ed
 
 | Day | Dataset | Public sample | Docs |
 | :--- | :--- | :--- | :--- |
-| 01 | Synthetic Clinical Workflow & Ambient-Scribe SOAP Faithfulness Evaluation Pack (v1.0.0) | [datasets/day01-clinical-soap-faithfulness-eval/sample/](datasets/day01-clinical-soap-faithfulness-eval/sample/) | [datasets/day01-clinical-soap-faithfulness-eval/](datasets/day01-clinical-soap-faithfulness-eval/) |
+| 01 | Synthetic Clinical Workflow & Ambient-Scribe SOAP Faithfulness Evaluation Pack (v1.0.1) | [datasets/day01-clinical-soap-faithfulness-eval/sample/](datasets/day01-clinical-soap-faithfulness-eval/sample/) | [datasets/day01-clinical-soap-faithfulness-eval/](datasets/day01-clinical-soap-faithfulness-eval/) |
 
 ## Licensing
 
-- Free samples, example scripts, and documentation: CC BY 4.0 unless a dataset folder states otherwise.
-- Full paid packs: Indie/Researcher or Commercial/Team license terms included in each dataset folder.
+- Free samples, example scripts, and documentation: CC0 1.0 (public domain) unless a dataset folder states otherwise.
+- Full paid packs: Indie/Researcher or Commercial/Team license terms, provided with the purchased pack (not stored in this repository).
 
 ## Contact
 
-Muhammad Umer Ariyan — Astronaut Solutions · [muhammadumer.com](https://muhammadumer.com) · [astronautsolutions.com](https://astronautsolutions.com)
+Muhammad Umer Ariyan — Astronaut Solutions · [muhammadumer.com](https://muhammadumer.com)

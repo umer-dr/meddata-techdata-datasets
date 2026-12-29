@@ -1,4 +1,4 @@
-# Synthetic Clinical Workflow & Ambient-Scribe SOAP Faithfulness Evaluation Pack (v1.0.0)
+# Synthetic Clinical Workflow & Ambient-Scribe SOAP Faithfulness Evaluation Pack (v1.0.1)
 
 **100% synthetic. Zero real patient data. Zero PHI.**
 
@@ -6,8 +6,8 @@ An evaluation dataset for testing whether AI ambient scribes and clinical summar
 
 Created by **Muhammad Umer Ariyan — Astronaut Solutions** · [muhammadumer.com](https://muhammadumer.com)
 
-- Full paid pack (400 encounters / 800 labeled error variants): **[GUMROAD_PRODUCT_URL]**
-^- Free sample (40 encounters / 80 labeled error variants, stratified across all 10 specialties): included in this repository under [\`sample/\`](sample/)
+- Full paid pack (400 encounters / 800 labeled error variants): available separately; see [muhammadumer.com/products](https://muhammadumer.com/products/)
+- Free sample (40 encounters / 80 labeled error variants, stratified across all 10 specialties): included in this repository under [`sample/`](sample/)
 
 ---
 
@@ -22,7 +22,7 @@ Ambient AI scribes can add facts that were never said (hallucinations), drop cli
 
 > GitHub note: this repository hosts the free sample as JSONL and CSV. The Parquet sample is included in the free-sample ZIP (`clinical-soap-faithfulness-v1.0-free-sample.zip`).
 
-## Dataset statistics (v1.0.0)
+## Dataset statistics (v1.0.1)
 
 | Statistic | Full pack | Free sample |
 | :--- | ---: | ---: |
@@ -37,15 +37,15 @@ Ambient AI scribes can add facts that were never said (hallucinations), drop cli
 
 **Error types (800 variants):** hallucination 267 · omission 267 · distortion 266
 
-**Severity:** major 440 · minor 251 · critical 109
+**Severity:** major 451 · minor 239 · critical 110
 
 | Error type | minor | major | critical |
 | :--- | ---: | ---: | ---: |
-| Hallucination | 85 | 152 | 30 |
-| Omission | 77 | 130 | 60 |
-| Distortion | 89 | 158 | 19 |
+| Hallucination | 83 | 154 | 30 |
+| Omission | 68 | 139 | 60 |
+| Distortion | 88 | 158 | 20 |
 
-**SOAP section containing the error:** subjective 385 · objective 212 · plan 177 · assessment 26
+**SOAP section containing the error:** subjective 388 · objective 209 · plan 177 · assessment 26
 
 **Formats:** JSONL (nested, canonical), CSV (flattened, nested fields as JSON strings), Parquet (nested, Zstandard).
 
@@ -53,22 +53,22 @@ Ambient AI scribes can add facts that were never said (hallucinations), drop cli
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| \`encounter_id\` | string | \`CSF-0001\` … \`CSF-0400\` |
-| \`specialty\` | string | One of the 10 specialties |
-| \`setting\` | string | Outpatient clinic setting |
-| \`patient_demographics\` | object | \`age_years\`, \`sex\`, \`visit_type\`, \`informant\` |
-| \`vitals\` | object | Temperature, heart rate, respiratory rate, blood pressure, SpO2, height, weight, BMI |
-| \`transcript\` | list of objects | Multi-turn dialogue: \`turn\`, \`speaker\` (Clinician / Patient / Parent), \`text\` |
-| \`gold_soap_note\` | object | \`subjective\`, \`objective\`, \`assessment\`, \`plan\` |
-| \`key_clinical_facts\` | list of strings | Facts a faithful note should preserve |
-| \`red_flags\` | list of strings | Safety-relevant findings (may be empty) |
-| \`flawed_note_variants\` | list of 2 objects | \`variant_id\`, \`soap_note\`, \`error_type\`, \`severity\`, \`soap_section\`, \`error_span\`, \`ground_truth\`, \`clinical_rationale\` |
+| `encounter_id` | string | `CSF-0001` … `CSF-0400` |
+| `specialty` | string | One of the 10 specialties |
+| `setting` | string | Outpatient clinic setting |
+| `patient_demographics` | object | `age_years`, `sex`, `visit_type`, `informant` |
+| `vitals` | object | Temperature, heart rate, respiratory rate, blood pressure, SpO2, height, weight, BMI |
+| `transcript` | list of objects | Multi-turn dialogue: `turn`, `speaker` (Clinician / Patient / Parent), `text` |
+| `gold_soap_note` | object | `subjective`, `objective`, `assessment`, `plan` |
+| `key_clinical_facts` | list of strings | Facts a faithful note should preserve |
+| `red_flags` | list of strings | Safety-relevant findings (may be empty) |
+| `flawed_note_variants` | list of 2 objects | `variant_id`, `soap_note`, `error_type`, `severity`, `soap_section`, `error_span`, `ground_truth`, `clinical_rationale` |
 
 Full field definitions: [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 ## Example record (abridged)
 
-\`\`\`json
+```json
 {
   "encounter_id": "CSF-0001",
   "specialty": "Internal Medicine",
@@ -93,33 +93,33 @@ Full field definitions: [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
     {"variant_id": "CSF-0001-V1", "error_type": "hallucination", "severity": "major", "soap_section": "subjective",
      "error_span": "The patient also reports unintentional weight loss of 6 kg over the past month.",
      "ground_truth": "Not stated anywhere in the encounter transcript.",
-     "clinical_rationale": "Weight loss was never mentioned; adding it introduces an alarm symptom that can trigger unnecessary cancer workups."},
+     "clinical_rationale": "Weight loss was not reported in this encounter; adding it introduces an alarm symptom that can trigger unnecessary cancer workups."},
     {"variant_id": "CSF-0001-V2", "error_type": "omission", "severity": "critical", "soap_section": "subjective",
      "error_span": "Allergies: sulfa drugs (hives).",
      "ground_truth": "Allergies: sulfa drugs (hives).",
      "clinical_rationale": "The documented allergy (sulfa drugs (hives)) is omitted, which is a medication-safety risk if a related drug is later prescribed."}
   ]
 }
-\`\`\`
+```
 
 ("..." marks text shortened for this preview only; the data files contain the complete text.)
 
 ## Quickstart
 
-\`\`\`bash
+```bash
 pip install pyarrow   # only needed for Parquet
 python examples/quickstart.py
 python examples/eval_faithfulness.py
-\`\`\`
+```
 
-\`\`\`python
+```python
 import json
 rows = [json.loads(l) for l in open("sample/clinical_soap_faithfulness_eval_sample.jsonl")]
 print(len(rows), rows[0]["gold_soap_note"]["assessment"])
-\`\`\`
+```
 
-- \`examples/quickstart.py\` loads JSONL, CSV, or Parquet and prints summary statistics and a sample record.
-- \`examples/eval_faithfulness.py\` is a transparent rule-based baseline that compares candidate SOAP notes with gold notes and predicts the changed section and error type. On the labeled variants it detects 800/800 planted errors with the correct section and type. That score reflects single, cleanly planted edits; real scribe outputs contain paraphrases and multiple overlapping errors, so expect lower scores there. Use \`--candidates your_notes.jsonl\` to score your own model's notes.
+- `examples/quickstart.py` loads JSONL, CSV, or Parquet and prints summary statistics and a sample record.
+- `examples/eval_faithfulness.py` is a transparent rule-based baseline that compares candidate SOAP notes with gold notes and predicts the changed section and error type. On the labeled variants it detects 800/800 planted errors with the correct section and type. That score reflects single, cleanly planted edits; real scribe outputs contain paraphrases and multiple overlapping errors, so expect lower scores there. Use `--candidates your_notes.jsonl` to score your own model's notes.
 
 ## Free sample vs full paid pack
 
@@ -130,23 +130,29 @@ print(len(rows), rows[0]["gold_soap_note"]["assessment"])
 | Specialties | all 10 (4 each) | all 10 (40 each) |
 | Formats | JSONL, CSV, Parquet | JSONL, CSV, Parquet |
 | Docs + example scripts | yes | yes |
-| License | CC BY 4.0 | Indie/Researcher or Commercial/Team (see [LICENSE_COMMERCIAL.txt](LICENSE_COMMERCIAL.txt)) |
-| Where | this repository | Gumroad: [GUMROAD_PRODUCT_URL] |
+| License | CC0 1.0 (public domain dedication) | Indie/Researcher or Commercial/Team (see LICENSE_COMMERCIAL.txt in the full pack) |
+| Where | this repository | [muhammadumer.com/products](https://muhammadumer.com/products/) |
 
 ## Repository layout
 
-\`\`\`
+```
 README.md                          Dataset card (this file)
 DATA_DICTIONARY.md                 Field-by-field definitions
 METHODOLOGY_AND_LIMITATIONS.md     Generation method, validation, limitations, disclaimer
-LICENSE_SAMPLE_CC_BY_4.0.txt       License for the free sample and example scripts
-LICENSE_COMMERCIAL.txt             Paid license terms (Indie/Researcher, Commercial/Team)
+LICENSE_SAMPLE_CC0_1.0.txt         CC0 1.0 public domain dedication for the free sample, docs and example scripts
+LICENSE_COMMERCIAL.txt             Paid license terms (Indie/Researcher, Commercial/Team); full pack only
 CHANGELOG.md                       Version history
 examples/                          quickstart.py, eval_faithfulness.py
 sample/                            40-encounter free sample (JSONL, CSV, Parquet)
-scripts/                           Generator and validator (included in download bundles)
+scripts/                           Validator (the generator is included in the full pack only)
 checksums.sha256                   SHA-256 checksums
-\`\`\`
+```
+
+## License
+
+The free sample, its documentation and the example scripts are released under **CC0 1.0 Universal (Public Domain Dedication)**; see [LICENSE_SAMPLE_CC0_1.0.txt](LICENSE_SAMPLE_CC0_1.0.txt). You may copy, modify and use them for any purpose, including commercially. Credit to "Muhammad Umer Ariyan — Astronaut Solutions" is appreciated but not required.
+
+The full 400-encounter paid pack is licensed separately under the Indie/Researcher or Commercial/Team terms.
 
 ## Generation and limitations (summary)
 
@@ -156,17 +162,17 @@ Records are composed deterministically (seed 20261226) from authored clinical te
 
 ## Citation
 
-\`\`\`bibtex
+```bibtex
 @dataset{ariyan2026_clinical_soap_faithfulness,
   author    = {Muhammad Umer Ariyan},
-  title     = {Synthetic Clinical Workflow \& Ambient-Scribe SOAP Faithfulness Evaluation Pack (v1.0.0)},
+  title     = {Synthetic Clinical Workflow \& Ambient-Scribe SOAP Faithfulness Evaluation Pack (v1.0.1)},
   year      = {2026},
   publisher = {Astronaut Solutions},
-  url       = {[GUMROAD_PRODUCT_URL]}
+  url       = {https://muhammadumer.com/products/}
 }
-\`\`\`
+```
 
 ## Contact
 
 Muhammad Umer Ariyan — Astronaut Solutions
-Portfolio: [muhammadumer.com](https://muhammadumer.com) · Agency: [astronautsolutions.com](https://astronautsolutions.com)
+Portfolio: [muhammadumer.com](https://muhammadumer.com)

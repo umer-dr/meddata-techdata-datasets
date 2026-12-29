@@ -31,6 +31,13 @@
     "PASS sample Parquet encounter order matches JSONL",
     "PASS sample Parquet keeps nested variants",
     "PASS sample CSV encounter order matches JSONL",
+    "PASS QC: every hallucination span maps to a known concept (0 unknown) []",
+    "PASS QC: no hallucination inserts a finding already present (or synonymous) in the transcript/gold note (267 hallucinations checked, 0 contradicted) []",
+    "PASS QC: no contradicted or loose hallucination rationale (0 issues) []",
+    "PASS QC: no follow-up grammar errors ('in as needed' / 'as needed if needed') (0 encounters) []",
+    "PASS QC: pediatric wording age-appropriate (40 pediatric encounters; ear pulling only ages 1-5, no 'with running'/'difficulty speaking' at ages 1-2) (0 issues) []",
+    "PASS QC: severity labels consistent (temperature distortions major/critical, >=40.0 C critical; omitted red-flag denials not minor) (0 issues) []",
+    "PASS QC: free sample passes hallucination-contradiction, grammar and pediatric age checks (0 issues) []",
     "PASS no identifier-like strings (email/phone/SSN/URL) ({'email': 0, 'phone': 0, 'ssn': 0, 'url': 0})"
   ],
   "stats": {
@@ -67,30 +74,30 @@
       "distortion": 266
     },
     "severity": {
-      "major": 440,
-      "critical": 109,
-      "minor": 251
+      "major": 451,
+      "critical": 110,
+      "minor": 239
     },
     "soap_section": {
-      "subjective": 385,
-      "objective": 212,
+      "subjective": 388,
+      "objective": 209,
       "plan": 177,
       "assessment": 26
     },
     "error_type_by_severity": {
-      "distortion/critical": 19,
+      "distortion/critical": 20,
       "distortion/major": 158,
-      "distortion/minor": 89,
+      "distortion/minor": 88,
       "hallucination/critical": 30,
-      "hallucination/major": 152,
-      "hallucination/minor": 85,
+      "hallucination/major": 154,
+      "hallucination/minor": 83,
       "omission/critical": 60,
-      "omission/major": 130,
-      "omission/minor": 77
+      "omission/major": 139,
+      "omission/minor": 68
     },
     "encounters_with_red_flags": 33,
     "mean_transcript_turns": 18.0,
-    "checks_passed": 32,
+    "checks_passed": 39,
     "checks_failed": 0
   }
 }

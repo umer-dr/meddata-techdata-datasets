@@ -1,4 +1,4 @@
-# Methodology and Limitations — Synthetic Clinical SOAP Faithfulness Evaluation Pack v1.0.0
+# Methodology and Limitations — Synthetic Clinical SOAP Faithfulness Evaluation Pack v1.0.1
 
 ## Clinical disclaimer
 
@@ -7,7 +7,7 @@ This dataset is **100% synthetic** and is provided for **educational, research, 
 ## Data provenance
 
 - No real patient records, transcripts, clinical notes, or de-identified clinical corpora were used, read, or transformed.
-- All dialogue, notes, demographics, and vitals were composed by a deterministic Python generator (\`scripts/generate_dataset.py\`) from clinical templates written for this product.
+- All dialogue, notes, demographics, and vitals were composed by a deterministic Python generator from clinical templates written for this product. The generator script is included only in the full pack.
 - Demographics are limited to synthetic age, sex, visit type, and informant. No names, dates, locations, contact details, or record numbers are generated.
 
 ## Generation method
@@ -21,17 +21,17 @@ This dataset is **100% synthetic** and is provided for **educational, research, 
    - *Hallucination:* inserting an unsupported statement (e.g. unreported weight loss, fabricated murmur, fabricated prescription or referral).
    - *Omission:* deleting stated content (e.g. pertinent negatives, allergy statement, plan or follow-up item).
    - *Distortion:* altering stated content (e.g. heart rate +40 bpm, temperature +1.8 °C, duration changed, medication dose changed by a factor of ten, left/right side swapped).
-   Error types are assigned so the three types are nearly balanced (267 / 267 / 266). The two variants of an encounter always have different error types.
-7. **Severity labels.** Assigned by rule from the clinical content of each edit (minor / major / critical), as defined in \`DATA_DICTIONARY.md\`.
+   A hallucination candidate is not used when the inserted finding, or a synonymous finding (for example edema vs reported leg swelling), is already present in the transcript or gold note; it is replaced by the first valid hallucination candidate. Error types are assigned so the three types are nearly balanced (267 / 267 / 266). The two variants of an encounter always have different error types.
+7. **Severity labels.** Assigned by rule from the clinical content of each edit (minor / major / critical), as defined in `DATA_DICTIONARY.md`.
 8. **Deduplication and consistency.** Candidate encounters whose transcript duplicates an earlier one in the same specialty are discarded. Encounters where a documented allergy conflicts with a drug in the plan (e.g. penicillin allergy with amoxicillin) are discarded.
 9. **Export.** JSONL (canonical nested format), CSV (flattened), and Parquet (nested). The 10% free sample takes 4 evenly spaced encounters from each specialty (40 total).
 
 ## Automated validation
 
-\`scripts/validate_dataset.py\` checks and reports:
+`scripts/validate_dataset.py` checks and reports:
 - Exact row counts: 400 full encounters, 40 sample encounters, 800 variants.
 - Schema completeness for every field, including nested objects and both variants.
-- Allowed values for \`error_type\`, \`severity\`, and \`soap_section\`.
+- Allowed values for `error_type`, `severity`, and `soap_section`.
 - Uniqueness of encounter IDs, variant IDs, transcripts, gold notes, and full records.
 - 10 specialties × 40 encounters; sample stratified at 4 per specialty and identical to the matching full-pack records.
 - Physiological plausibility of age, vitals, blood-pressure relationship, and BMI consistency.
@@ -40,7 +40,9 @@ This dataset is **100% synthetic** and is provided for **educational, research, 
 - JSONL, CSV, and Parquet parse correctly with matching row counts and encounter order.
 - No identifier-like strings (email addresses, phone numbers, SSN-like patterns, URLs).
 
-Result for v1.0.0: 32 of 32 checks passed (see \`validation_report.json\` in the download bundles).
+- QC checks added in v1.0.1: no hallucination inserts a finding already present (or synonymous) in the transcript or gold note; hallucination rationales do not claim a concept was never mentioned when it was asked about and denied; no follow-up grammar errors ("in as needed", "as needed if needed"); pediatric wording is age-appropriate; severity labels are consistent for temperature distortions and omitted red-flag denials; the free sample passes the same checks.
+
+Result for v1.0.1: 39 of 39 checks passed (see `validation_report.json` in the download bundles).
 
 ## Known limitations
 
@@ -49,6 +51,7 @@ Result for v1.0.0: 32 of 32 checks passed (see \`validation_report.json\` in the
 - **Lexical detectability.** Because edits are clean insertions, deletions, or replacements, simple text-diff baselines can score very highly on the labeled variants. Treat baseline scores as a sanity check, not as evidence of clinical reasoning ability.
 - **Scope.** Outpatient encounters only; no inpatient, emergency, procedural, or inpatient-handoff documentation. English language only.
 - **Simplified medicine.** Assessments and plans are educational simplifications of common outpatient presentations, not guideline-complete care pathways. Drug choices and doses are illustrative.
+- **Laterality swaps.** A left/right distortion swaps the side within one SOAP section only, so the flawed note can mention both "left" and "right" and be internally inconsistent. That inconsistency is part of the planted error.
 - **Severity labels are rule-based.** Severity reflects authored rules about the edit type and context, not independent multi-rater clinical adjudication.
 - **Section distribution.** Errors are concentrated in Subjective, Objective, and Plan; Assessment contains fewer planted errors.
 - **Red flags.** Only a minority of encounters (33 of 400) carry explicit red-flag annotations.
