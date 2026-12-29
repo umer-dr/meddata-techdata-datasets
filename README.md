@@ -13,7 +13,7 @@ This repository is the public catalog for dataset products covering synthetic/ed
 | Area | Status |
 | :--- | :--- |
 | Medical — clinical workflows | Day 1 released (see below) |
-| Medical — EHR-style synthetic records | Planned |
+| Medical — EHR-style synthetic records | Day 2 released: [Synthetic Outpatient EHR Encounter Records on Kaggle](https://www.kaggle.com/datasets/muhammadumerariyan/synthetic-outpatient-ehr-encounters) · [Day 2 folder in meddata-curator-releases](https://github.com/umer-dr/meddata-curator-releases/tree/main/releases/day02-2026-12-28-outpatient-ehr-encounters) |
 | Medical — medical imaging metadata | Planned |
 | Medical — anatomy education packs | Planned |
 | Medical — drug interaction tables | Planned |

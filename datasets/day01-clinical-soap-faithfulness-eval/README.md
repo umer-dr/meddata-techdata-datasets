@@ -20,7 +20,7 @@ Ambient AI scribes can add facts that were never said (hallucinations), drop cli
 - Build regression tests for clinical documentation pipelines.
 - Teach or demonstrate clinical note QA without any privacy risk.
 
-> GitHub note: this repository hosts the free sample as JSONL and CSV. The Parquet sample is included in the free-sample ZIP (`clinical-soap-faithfulness-v1.0-free-sample.zip`).
+> GitHub note: this repository folder hosts the free sample as JSONL and CSV. The Parquet sample (`sample/clinical_soap_faithfulness_eval_sample.parquet`) is available on [Kaggle](https://www.kaggle.com/datasets/muhammadumerariyan/clinical-soap-faithfulness-eval) and inside the free-sample ZIP (`clinical-soap-faithfulness-v1.0-free-sample.zip`).
 
 ## Dataset statistics (v1.0.1)
 
@@ -140,13 +140,14 @@ README.md                          Dataset card (this file)
 DATA_DICTIONARY.md                 Field-by-field definitions
 METHODOLOGY_AND_LIMITATIONS.md     Generation method, validation, limitations, disclaimer
 LICENSE_SAMPLE_CC0_1.0.txt         CC0 1.0 public domain dedication for the free sample, docs and example scripts
-LICENSE_COMMERCIAL.txt             Paid license terms (Indie/Researcher, Commercial/Team); full pack only
 CHANGELOG.md                       Version history
 examples/                          quickstart.py, eval_faithfulness.py
-sample/                            40-encounter free sample (JSONL, CSV, Parquet)
+sample/                            40-encounter free sample (JSONL, CSV; Parquet on Kaggle and in the free-sample ZIP)
 scripts/                           Validator (the generator is included in the full pack only)
 checksums.sha256                   SHA-256 checksums
 ```
+
+The commercial license terms (`LICENSE_COMMERCIAL.txt`) are not part of this public folder; they ship with the paid full pack.
 
 ## License
 

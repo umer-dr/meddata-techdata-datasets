@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.1 — 2026-12-28 (QC revision, local; not yet republished)
+## v1.0.1 — 2026-12-28 (QC revision; published 2026-12-29)
 
 - Fixed 4 contradicted hallucination labels (CSF-0030-V1, CSF-0040-V2, CSF-0061-V1, CSF-0147-V2): a hallucination is now replaced when the inserted finding, or a synonymous finding, is already present in the transcript or gold note. Hallucination selection otherwise follows the v1.0.0 seeded draws, so encounter IDs and sample membership are unchanged.
 - Reworded loose hallucination rationales (weight loss asked about and denied; examination documented no murmur; inhaled corticosteroid in the plan).
